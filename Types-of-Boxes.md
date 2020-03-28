@@ -9,6 +9,10 @@ Argument | Default | Modifies Keys | Description
 [box_intact_types](#box-intact-types) | false | no | Don't allow conversions for certain types.
 
 ## Conversion Box
+supplemental argument | default | description 
+--- | --- | ---
+   box_safe_prefix | "x"     |  Character or prefix to prepend to otherwise invalid attributes
+   box_duplicates |  "ignore" | When conversion duplicates are spotted, either ignore, warn or error
 
 By default, Box is now a conversion_box that adds automagic attribute access for keys that could not normally be attributes. It can of course be disabled with the keyword argument conversion_box=False.
 
