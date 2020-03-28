@@ -2,7 +2,7 @@ Argument | Default | Modifies Keys | Description
 --- | --- | --- | ---
 [conversion_box](#conversion-box) | **true** | no | Make keys such as `"my key"` attribute accessible, into `.my_key` 
 [default_box](#default-box) | false | no | If a key doesn't exist on lookup, it will be created with an empty Box as the value
-[box_dots](#box-dots) | false | no | Makes my_box.a.b.c also be accessible via my_box["a.b.c"]
+[box_dots](#box-dots) | false | no | Makes `my_box.a.b.c` also be accessible via `my_box["a.b.c"]`
 [camel_killer_box](#camel-killer-box) | false | **yes** | Got PeskyAndAnnoyingKeys? Turn them into less pesky_and_annoying_keys
 [frozen_box](#frozen-box) | false | no| After the first insert of data, make the box unchangeable, and hashable! 
 
@@ -56,12 +56,117 @@ default_box_attr | Box | What will be used as the default value for missing keys
 default_box_none_transform | **true** | If a key exists, but has a value of `None` return the default attribute instead
 default_box_no_key_error | **true** | Unlike`collections.defaultdict`, don't even raise KeyError during `pop` or `del` 
 
+It's boxes all the way down. At least, when you specify `default_box=True` it can be.
+
+.. code:: python
+
+      empty_box = Box(default_box=True)
+
+      empty_box.a.b.c.d.e.f.g
+      # <Box: {}>
+
+      # BOX 4.1 change: on lookup the sub boxes are created
+      print(empty_box)
+      # <Box: {'a': {'b': {'c': {'d': {'e': {'f': {'g': {}}}}}}}}>
+
+      empty_box.a.b.c.d.e.f.g = "h"
+      empty_box
+      # <Box: {'a': {'b': {'c': {'d': {'e': {'f': {'g': 'h'}}}}}}}>
+
+Unless you want it to be something else.
+
+.. code:: python
+
+      evil_box = Box(default_box=True, default_box_attr="Something Something Something Dark Side")
+
+      evil_box.not_defined
+      # 'Something Something Something Dark Side'
+
+      # Keep in mind it will no longer be possible to go down multiple levels
+      evil_box.not_defined.something_else
+      # AttributeError: 'str' object has no attribute 'something_else'
+
+`default_box_attr` will first check if it is callable, and will call the object
+if it is, otherwise it will see if has the `copy` attribute and will call that,
+lastly, will just use the provided item as is.
+
+Default Boxes will not raise Key Errors on missing keys when `pop`ing or `del`ing items. 
+
 ## Box Dots
+
+A new way to traverse the Box!
+
+.. code:: python
+
+    my_box = Box(box_dots=True)
+
+    my_box.incoming = {'new': {'source 1': {'$$$': 'money'}}}
+
+    print(my_box['incoming.new.source 1.$$$'])
+    # money
+
+    my_box['incoming.new.source 1.$$$'] = 'spent'
+    print(my_box)
+    # {'incoming': {'new': {'source 1': {'$$$': 'spent'}}}}
+
+Be aware, if those sub boxes didn't exist as planned, a new key with that value would be created instead
+
+.. code:: python
+
+    del my_box['incoming']
+    my_box['incoming.new.source 1.$$$'] = 'test'
+    print(my_box)
+
+    # {'incoming.new.source 1.$$$': 'test'}
+
+Support for traversing box lists as well!
+
+.. code:: python
+
+        my_box = Box({'data': [ {'rabbit': 'hole'} ] }, box_dots=True)
+        print(data.data[0].rabbit)
+        # hole
+
+This only works for keys that are already strings currently. 
 
 
 ## Camel Killer Box
 
+Similar to how conversion box works, allow CamelCaseKeys to be found as
+snake_case_attributes.
+
+.. code:: python
+
+      cameled = Box(BadHabit="I just can't stop!", camel_killer_box=True)
+
+      cameled.bad_habit
+      # "I just can't stop!"
+
+This is destructive to the incoming dictionary keys for this modification. So if you send it `.to_dict()`, it will still appear with the newly snake_cased keys. 
 
 ## Frozen Box
 
+
+Want to show off your box without worrying about others messing it up? Freeze it!
+
+.. code:: python
+
+      frigid = Box(data={'Python': 'Rocks', 'inferior': ['java', 'cobol']}, frozen_box=True)
+
+      frigid.data.Python = "Stinks"
+      # box.BoxError: Box is frozen
+
+      frigid.data.Python
+      # 'Rocks'
+
+      hash(frigid)
+      # 4021666719083772260
+
+      frigid.data.inferior
+      # ('java', 'cobol')
+
+
+It's hashing ability is the same as the humble `tuple`, it will not be hashable
+if it has mutable objects. Speaking of `tuple`, that's what all the lists
+becomes now.
 
