@@ -9,8 +9,11 @@
     * [Camel Killer Box](https://github.com/cdgriffith/Box/wiki/Types-of-Boxes#camel-killer-box)
     * [Frozen Box](https://github.com/cdgriffith/Box/wiki/Types-of-Boxes#frozen-box)
 5. [Converters](#converters) 
-6. [History](https://github.com/cdgriffith/Box/wiki/History)
-7. [License](https://github.com/cdgriffith/Box/wiki/License)
+6. [BoxLists](https://github.com/cdgriffith/Box/wiki/BoxLists) 
+7. [Shorthand Boxes](#SBox) 
+8. [ConfigBox](#converters) 
+9. [History](https://github.com/cdgriffith/Box/wiki/History)
+10. [License](https://github.com/cdgriffith/Box/wiki/License)
 
 [Major Version Breaking Changes and Features](https://github.com/cdgriffith/Box/wiki/Major-Version-Breaking-Changes-and-New-Features)
 
