@@ -26,9 +26,17 @@ my_box.to_json(filename="films.json")
 
 new_box = Box.from_json(filename="films.json")
 new_box.keys()
-# dict_keys(['funny_movie', 'weird_movie', 'best_movie', 'good tv series', 'amazing tv series'])
+# dict_keys(['funny_movie', 'weird_movie', 'best_movie', 
+#             'good tv series', 'amazing tv series'])
 ```
 
-
-
 Any sub dictionaries or ones set after initiation will be automatically converted to a Box object. You can always run `.to_dict()` on it to return the object and all sub objects back into a regular dictionary.
+
+```python
+big_box = Box({"boxes": {"the": {"whole": {"way": {"down": "yup"}}}}})
+
+big_box.boxes.the.whole.way.down
+#  'yup'
+```
+
+[Next - Check out the Quick Start](https://github.com/cdgriffith/Box/wiki/Quick-Start)
