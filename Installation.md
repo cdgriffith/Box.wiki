@@ -14,9 +14,28 @@ Just Box with no dependencies:
 pip install --upgrade python-box
 ```
 
-If you're putting it in your `requirements.txt` file, make sure to Major Version bind it until your read through the major version changes! 
+## requirements.txt
+
+If you're putting it in your `requirements.txt` file, make sure to Major Version bind it until your read through the next major version changes! 
 
 ```
-python-box[ruamel.yaml,toml,msgpack]>=5.0,<6.0
+python-box[all]>=5.0,<6.0
+```
+
+
+## pyproject.toml
+
+There isn't a standard across all `pyproject.toml` files for how to specify extra requires, but these are examples for the two common tools of poetry and flit.
+
+### poetry
+```toml
+[tool.poetry.dependencies]
+python-box = {version = "^5.0.0", extras = ["all"]}
+```
+
+### Flit
+```toml
+[tool.flit.metadata]
+requires=["python-box[all]>=5.0,<6.0"]
 ```
 
