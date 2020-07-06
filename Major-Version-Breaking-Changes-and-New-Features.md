@@ -1,6 +1,6 @@
 # Box 5.0 
 
-Box 5.0 no longer installs all possible converter libraries, nor requires them for use (unless you are trying to run that missing transform.) To install them when box is installed, you can include them as extra requirements via `pip install` or `requirements.txt`. 
+Box 5.0 no longer installs all possible converter libraries, nor requires them for use (unless you are trying to run that missing transform.) To install them when box is installed, you can include them as extra requirements via `pip install -r requirements.txt`. 
 
 ```
 pip install --upgrade python-box[ruamel.yaml,toml,msgpack]
