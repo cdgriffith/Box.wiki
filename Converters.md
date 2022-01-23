@@ -13,4 +13,5 @@ Converter Method | Description
    from_csv**      | Classmethod, Create a BoxList object from a CSV file or string (all BoxList parameters can be passed)
 
 \* Do not work with BoxList, only Box
+
 \** Do not work with Box, only BoxList
