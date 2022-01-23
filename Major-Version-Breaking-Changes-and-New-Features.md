@@ -1,4 +1,13 @@
-# Box 5.0 
+# Box 6 
+
+Box 6 removed support for older `ruamel.yaml` versions, and requires 0.17 at minimum. It also uses the Round Trip loader for ruamel.yaml by default. 
+
+This means if you get the error `ruamel.yaml.representer.RepresenterError: cannot represent an object` you need to either fix your code (as you should probably not be dumping python objects) or use `.to_yaml(ruamel_typ='unsafe')` in your code. 
+
+Box 6 is also now using Cython for speed ups on supported platforms. If you have any weird errors and need an easier to debug version, grab the `*-any.whl` file and manually install https://pypi.org/project/python-box/#files 
+
+
+# Box 5 
 
 Box 5.0 no longer installs all possible converter libraries, nor requires them for use (unless you are trying to run that missing transform.) To install them when box is installed, you can include them as extra requirements via `pip install -r requirements.txt`. 
 
@@ -15,7 +24,7 @@ You can install all, none, or just the one(s) you need. The options are:
 
 
 
-# Box 4.0
+# Box 4
 
 Box 4.0 has brought a lot of great new features, but also some breaking changes. They are documented here to help you upgrade.
 
