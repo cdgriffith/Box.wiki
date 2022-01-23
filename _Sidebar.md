@@ -21,8 +21,9 @@
 7. [BoxLists](https://github.com/cdgriffith/Box/wiki/BoxLists) 
 8. [Shorthand Boxes](https://github.com/cdgriffith/Box/wiki/Shorthand-Boxes) 
 9. [ConfigBox](https://github.com/cdgriffith/Box/wiki/ConfigBox) 
-10. [History](https://github.com/cdgriffith/Box/wiki/History)
-11. [License](https://github.com/cdgriffith/Box/wiki/License)
+10. [Major Version Breaking Changes and New Features](https://github.com/cdgriffith/Box/wiki/Major-Version-Breaking-Changes-and-New-Features) 
+11. [History](https://github.com/cdgriffith/Box/wiki/History)
+12. [License](https://github.com/cdgriffith/Box/wiki/License)
 
 [Major Version Breaking Changes and Features](https://github.com/cdgriffith/Box/wiki/Major-Version-Breaking-Changes-and-New-Features)
 
