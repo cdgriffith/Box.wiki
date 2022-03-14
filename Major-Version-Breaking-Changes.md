@@ -1,8 +1,26 @@
 # Box 6 
 
+## UTF-8 supported attributes
+
+Box 6 comes with extended UTF-8 support for anything that is valid python. Which means in previous cases where characters outside the ascii latin alphabet were removed. Now they will be there. 
+
+```
+my_box = Box({"σeq": 1}) 
+
+# 6.0 behavior
+my_box.σeq
+
+#5.x and lower - will remove the σ
+my_box.eq   
+```
+
+## ruamel.yaml updates
+
 Box 6 removed support for older `ruamel.yaml` versions, and requires 0.17 at minimum. It also uses the Round Trip loader for ruamel.yaml by default. 
 
 This means if you get the error `ruamel.yaml.representer.RepresenterError: cannot represent an object` you need to either fix your code (as you should probably not be dumping python objects) or use `.to_yaml(ruamel_typ='unsafe')` in your code. 
+
+## Cython optimizations
 
 Box 6 is also now using Cython for speed ups on supported platforms. If you have any weird errors and need an easier to debug version, grab the `*-any.whl` file and manually install https://pypi.org/project/python-box/#files 
 
