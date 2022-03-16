@@ -60,6 +60,7 @@ supplemental argument | default | description
 default_box_attr | Box | What will be used as the default value for missing keys
 default_box_none_transform | **true** | If a key exists, but has a value of `None` return the default attribute instead
 default_box_no_key_error | **true** | Unlike`collections.defaultdict`, don't even raise KeyError during `pop` or `del` 
+default_box_create_on_get | **true** | On lookup of a key that doesn't exist, create it if missing
 
 It's boxes all the way down. At least, when you specify `default_box=True` it can be.
 
