@@ -132,7 +132,7 @@ Support for traversing box lists as well!
 
 ```python
 my_box = Box({'data': [ {'rabbit': 'hole'} ] }, box_dots=True)
-print(data.data[0].rabbit)
+print(my_box.data[0].rabbit)
 # hole
 ```
 
@@ -194,7 +194,7 @@ print(type(my_box.new_key.id))
 # 55
 ```
 
-If it cannot be converted, it will raise a `BoxValueError` (catachable with either `BoxError` or `ValueError` as well)
+If it cannot be converted, it will raise a `BoxValueError` (catchable with either `BoxError` or `ValueError` as well)
 
 ```python
 my_box = Box(box_recast={'id': int})
