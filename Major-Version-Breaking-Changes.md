@@ -1,5 +1,25 @@
 # Box 7 
 
+## box dots now treats any key with `.` in it as if it should be split
+
+That means if you provide `my_box['a.b.c'] = 3` to a new default box, it will split it down into sub boxes! 
+
+```
+my_box = Box(box_dots=True, default_box=True)
+my_box['a.b.c']
+# Box({'a': {'b': {'c': {}}}})
+```
+
+However this now means trying to set it without `default_box` also true will result in an error: 
+
+```
+my_box = Box(box_dots=True)
+my_box['a.b.c'] = 3 
+
+# box.exceptions.BoxKeyError: ''Box' object has no attribute a'
+```
+
+
 ## tomli and tomli_w are installed by default with `all` setup extra instead of `toml` 
 
 `pip install python-box[all]` is now equivlenet to `pip install python-box["ruamel.yaml>=0.17", "tomli; python_version < '3.11'", "tomli-w", "msgpack"]` 
