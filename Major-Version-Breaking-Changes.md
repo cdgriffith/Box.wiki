@@ -1,3 +1,38 @@
+# Box 7 
+
+## tomli and tomli_w are installed by default with `all` setup extra instead of `toml` 
+
+`pip install python-box[all]` is now equivlenet to `pip install python-box["ruamel.yaml>=0.17", "tomli; python_version < '3.11'", "tomli-w", "msgpack"]` 
+
+## Right side union (`|`) and additions (`+`) now update in order of operation
+
+Now: 
+
+```
+my_box = Box(a=1, b=2) 
+
+{'a': 5} | my_box == Box(a=1, b=2) 
+```
+
+Previously: 
+
+
+```
+my_box = Box(a=1, b=2) 
+
+{'a': 5} | my_box == Box(a=5, b=2) 
+```
+
+
+
+## New `box_namespace` keyword argument
+
+If you were using the key `box_namespace` before it must be changed as it will no longer work
+
+## New protected method `getdoc` 
+
+Doing `Box().getdoc()` or `Box()?` in iPython will return the Box docstring 
+
 # Box 6 
 
 ## UTF-8 supported attributes
