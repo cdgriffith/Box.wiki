@@ -1,3 +1,9 @@
+# Box 7.1
+
+## Removed support for lists that had circular references of themselves
+
+Due to https://github.com/cdgriffith/Box/issues/251
+
 # Box 7 
 
 ## box dots now treats any key with `.` in it as if it should be split
