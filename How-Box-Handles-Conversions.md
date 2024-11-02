@@ -1,12 +1,12 @@
 When data is brought into a Box, the values are copied.  In particular, when you import a dict or a list, changes to the original dict or list will not be reflected in the Box.  In some future version of Box, the references to the values may be preserved, but at the moment, this is not possible.
 
-For any other type, passing "box_intact_types" with a tuple listing the types to preserve will create a reference in the Box instead of a copy.  In some future version of Box, subclasses of Box will automatically be considered a "box_intact_type".
+For any other type, passing `box_intact_types` with a tuple listing the types to preserve will create a reference in the Box instead of a copy.  In some future version of Box, subclasses of Box will automatically be considered a `box_intact_type`.
 
 The examples below illustrate this:
 
 ### Box does not create a connection to the original dictionary
 
-```
+```python
 from box import Box
 from copy import deepcopy
 
@@ -34,7 +34,7 @@ print(f"""             box.key1 ==> {box.key1}""")
 Produces the following output:
 
 ```
-      original["key1"] ==> value1
+     original["key1"] ==> value1
      original["key1"] ==> new value
  original_ref["key1"] ==> new value
 original_copy["key1"] ==> value1
@@ -43,7 +43,7 @@ original_copy["key1"] ==> value1
 
 ### Box does not create a connection to imported Boxes
 
-```
+```python
 from box import Box
 
 box1 = Box({"key1": "value1", "key2": "value2", "key3": "value3"})
@@ -73,7 +73,7 @@ box1.box2 == box2  ==> False
 
 ### Box does not create a connection to subclasses of Box
 
-```
+```python
 class MyBox(Box):
     pass
 
@@ -108,7 +108,7 @@ box.mybox == mybox  ==> False
 
 ### Use `box_intact_types` to create a connection to subclasses of Box
 
-```
+```python
 class MyBox(Box):
     pass
 
