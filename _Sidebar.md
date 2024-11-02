@@ -2,6 +2,7 @@
 2. [Installation](https://github.com/cdgriffith/Box/wiki/Installation)
 3. [Quick Start](https://github.com/cdgriffith/Box/wiki/Quick-Start)
     * [Limitations](https://github.com/cdgriffith/Box/wiki/Limitations)
+    * [How Box Works](https://github.com/cdgriffith/Box/wiki/How-Box-Handles-Conversions)
 4. [Types of Boxes](https://github.com/cdgriffith/Box/wiki/Types-of-Boxes)
     * [Conversion Box](https://github.com/cdgriffith/Box/wiki/Types-of-Boxes#conversion-box)
     * [Default Box](https://github.com/cdgriffith/Box/wiki/Types-of-Boxes#default-box)
