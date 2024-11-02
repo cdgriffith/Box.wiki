@@ -54,4 +54,6 @@ print(my_box.team.red.members[0].name)
 # Grif
 ```
 
+# How it works
 
+Make sure to check out the [limitations](https://github.com/cdgriffith/Box/wiki/Limitations) and [how Box handles conversions](https://github.com/cdgriffith/Box/wiki/How-Box-Handles-Conversions) to understand what edge cases may affect you! 
