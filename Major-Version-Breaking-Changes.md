@@ -1,5 +1,51 @@
 # Box 8
 
+## Default boxes no longer store keys on lookup
+
+`default_box_create_on_get` now defaults to `False`. Looking up a missing key returns the
+default without adding it to the box, so attribute probing from IPython, Spyder or `hasattr`
+no longer fills your box with keys like `size`. Assigning through missing keys still creates
+them. See [[Types of Boxes|Types-of-Boxes#default-box]].
+
+Now:
+
+```
+my_box = Box(default_box=True)
+my_box.a.b
+print(my_box)
+# {}
+
+my_box.a.b = 1
+print(my_box)
+# {'a': {'b': 1}}
+```
+
+Previously:
+
+```
+my_box = Box(default_box=True)
+my_box.a.b
+print(my_box)
+# {'a': {'b': {}}}
+```
+
+Changing a default value in place is no longer kept, because the value was never stored:
+
+```
+tags_box = Box(default_box=True, default_box_attr=[])
+tags_box.tags.append('new')
+print(tags_box)
+# {}, previously {'tags': ['new']}
+```
+
+Pass `default_box_create_on_get=True` to get the old behavior back.
+
+## YAML keys are written in insertion order
+
+`to_yaml` now keeps insertion order with PyYAML and with the ruamel `safe` / `unsafe` dumpers,
+which used to sort keys alphabetically. The default ruamel dumper already kept the order.
+Pass `sort_keys=True` to sort them. See [[Converters|Converters#yaml]].
+
 ## ConfigBox keys are case-insensitive and the latest write wins
 
 `ConfigBox` string keys are now case-insensitive for every kind of access, not only
@@ -50,6 +96,16 @@ typo silently replaced the list. The accepted values are `None`, `"extend"`,
 `Box.copy()`, `copy.copy()` and `copy.deepcopy()` now return the same class as the
 original. Previously a subclass of `Box`, `ConfigBox`, `SBox` or `DDBox` came back as
 a plain `Box`, `ConfigBox` or `SBox`.
+
+## Box options are keyword arguments only
+
+Box options such as `default_box` are no longer named parameters of `Box.__new__` and
+`Box.__init__`, they are read from the keyword arguments. Calling Box works the same, but
+`inspect.signature(Box)` no longer lists them (the type stubs still do). This is what makes
+[[_box_defaults|Subclassing-Box#changing-the-default-options]] possible.
+
+`DDBox` options can now be overridden, for example `DDBox(default_box=False)`. Before Box 8
+`box_dots` and `default_box` were always forced on.
 
 ## Python 3.11 or newer is required
 

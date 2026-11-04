@@ -59,8 +59,7 @@ supplemental argument | default | description
 --- | --- | ---
 default_box_attr | Box | What will be used as the default value for missing keys
 default_box_none_transform | **true** | If a key exists, but has a value of `None` return the default attribute instead
-default_box_no_key_error | **true** | Unlike`collections.defaultdict`, don't even raise KeyError during `pop` or `del` 
-default_box_create_on_get | **true** | On lookup of a key that doesn't exist, create it if missing
+default_box_create_on_get | **false** | On lookup of a key that doesn't exist, also store the default value (**true** before Box 8)
 
 It's boxes all the way down. At least, when you specify `default_box=True` it can be.
 
@@ -69,15 +68,40 @@ It's boxes all the way down. At least, when you specify `default_box=True` it ca
 empty_box = Box(default_box=True)
 
 empty_box.a.b.c.d.e.f.g
-# <Box: {}>
+# Box({})
 
-# BOX 4.1 change: on lookup the sub boxes are created
+# Looking a key up does not change the box
 print(empty_box)
-# <Box: {'a': {'b': {'c': {'d': {'e': {'f': {'g': {}}}}}}}}>
+# {}
 
+# Assigning through missing keys creates them
 empty_box.a.b.c.d.e.f.g = "h"
-empty_box
-# <Box: {'a': {'b': {'c': {'d': {'e': {'f': {'g': 'h'}}}}}}}>
+print(empty_box)
+# {'a': {'b': {'c': {'d': {'e': {'f': {'g': 'h'}}}}}}}
+```
+
+*Changed in Box 8:* `default_box_create_on_get` is now `False` by default. Before Box 8 every
+lookup stored the default, so tools that probe attributes (IPython, Spyder, `hasattr`) added
+keys like `size` to your box.
+
+One thing to know: changing a default value in place is not kept, because the value was
+never stored. Assign it instead, or use `default_box_create_on_get=True` for the old behavior.
+
+```python
+tags_box = Box(default_box=True, default_box_attr=[])
+
+tags_box.tags.append("new")
+print(tags_box)
+# {}
+
+tags_box.tags = tags_box.tags + ["new"]
+print(tags_box)
+# {'tags': ['new']}
+
+old_style = Box(default_box=True, default_box_attr=[], default_box_create_on_get=True)
+old_style.tags.append("new")
+print(old_style)
+# {'tags': ['new']}
 ```
 
 Unless you want it to be something else.
@@ -98,7 +122,9 @@ evil_box.not_defined.something_else
 if it is, otherwise it will see if has the `copy` attribute and will call that,
 lastly, will just use the provided item as is.
 
-Default Boxes will not raise Key Errors on missing keys when `pop`ing or `del`ing items. 
+With a default box, `pop` of a missing key returns the default instead of raising `KeyError`,
+and deleting a missing attribute (`del my_box.missing`) does nothing. `del my_box["missing"]`
+still raises `KeyError`, like a `dict`.
 
 ## Box Dots
 
@@ -117,26 +143,55 @@ print(my_box)
 # {'incoming': {'new': {'source 1': {'$$$': 'spent'}}}}
 ```
 
-Be aware, if those sub boxes didn't exist as planned, a new key with that value would be created instead
+Any key with a `.` in it is treated as a path. If the sub boxes along the path don't exist,
+setting it raises an error, unless `default_box` is also on, in which case they are created.
+This also applies when creating a box from a dict that has dotted keys.
 
 ```python
 
 del my_box['incoming']
 my_box['incoming.new.source 1.$$$'] = 'test'
-print(my_box)
+# box.exceptions.BoxKeyError: "'<class 'box.box.Box'>' object has no attribute incoming"
 
-# {'incoming.new.source 1.$$$': 'test'}
+Box({'a.b': 1}, box_dots=True)
+# box.exceptions.BoxKeyError: "'<class 'box.box.Box'>' object has no attribute a"
+
+auto_box = Box(box_dots=True, default_box=True)
+auto_box['incoming.new.source 1.$$$'] = 'test'
+print(auto_box)
+# {'incoming': {'new': {'source 1': {'$$$': 'test'}}}}
 ```
+
+To keep keys that contain dots as they are, such as IP addresses or version numbers, exclude
+them with a regular expression:
+
+```python
+servers = Box({'10.0.0.1': {'role': 'db'}}, box_dots=True, box_dots_exclude=r'\d+\.\d+\.\d+\.\d+$')
+print(servers)
+# {'10.0.0.1': {'role': 'db'}}
+print(servers['10.0.0.1'].role)
+# db
+```
+
+The pattern is matched against the start of the whole key, so a path that starts with an
+excluded key is not split either. Access the excluded key on its own, as above.
 
 Support for traversing box lists as well!
 
 ```python
 my_box = Box({'data': [ {'rabbit': 'hole'} ] }, box_dots=True)
-print(my_box.data[0].rabbit)
+print(my_box['data[0].rabbit'])
 # hole
 ```
 
-This only works for keys that are already strings currently. 
+*New in Box 8:* a path segment made of digits also matches an integer key. A string key with
+the same value wins, and only path segments are matched this way, not plain keys.
+
+```python
+info = Box({'uno': {2: 'tres'}}, box_dots=True)
+print(info['uno.2'])
+# tres
+```
 
 
 ## Camel Killer Box
@@ -152,6 +207,23 @@ cameled.bad_habit
 ```
 
 This is destructive to the incoming dictionary keys for this modification. So if you send it `.to_dict()`, it will still appear with the newly snake_cased keys. 
+
+*New in Box 8:* add `camel_killer_box_keep_keys=True` to keep the original keys and only add
+snake_case attribute names for them. This is handy for data you need to send back unchanged,
+such as Kubernetes objects.
+
+```python
+service = Box({'spec': {'loadBalancerIP': '10.0.0.5', 'sessionAffinity': 'None'}},
+              camel_killer_box=True, camel_killer_box_keep_keys=True)
+
+service.spec.session_affinity = 'ClientIP'
+print(service.to_dict())
+# {'spec': {'loadBalancerIP': '10.0.0.5', 'sessionAffinity': 'ClientIP'}}
+```
+
+The snake_case names work for attribute access only (like a conversion box), item access
+uses the original keys: `service['spec']['sessionAffinity']`. It needs `conversion_box`,
+which is on by default.
 
 ## Frozen Box
 
@@ -202,6 +274,16 @@ my_box = Box(box_recast={'id': int})
 my_box.id = 'Harry'
 
 # box.exceptions.BoxValueError: Cannot convert Harry to <class 'int'>
+```
+
+The recast does not have to be a type, any function that takes the value works:
+
+```python
+my_box = Box(box_recast={'name': lambda value: value.title()})
+
+my_box.name = 'harry potter'
+print(my_box.name)
+# Harry Potter
 ```
 
 ## 

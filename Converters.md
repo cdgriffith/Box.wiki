@@ -15,3 +15,62 @@ Converter Method | Description
 \* Do not work with BoxList, only Box
 
 \** Do not work with Box, only BoxList
+
+## Loading any file
+
+`box_from_file` picks the right loader from the file extension and returns a `Box` or a
+`BoxList`, depending on what the file holds.
+
+```python
+from box import box_from_file
+
+config = box_from_file("config.yaml")
+servers = box_from_file("servers.json")
+
+# Pass file_type when the extension doesn't say what it is
+config = box_from_file("config.txt", file_type="yaml")
+
+# Box options are passed through
+config = box_from_file("config.yaml", default_box=True)
+```
+
+Extension | Format
+--- | ---
+`json`, `jsn` | JSON
+`yaml`, `yml` | YAML
+`toml`, `tml` | TOML
+`msgpack`, `pack` | msgpack
+`csv` | CSV (always a `BoxList`)
+`toon` | TOON
+
+To load more values into a Box you already have, merge them in:
+
+```python
+config = box_from_file("defaults.yaml")
+config.merge_update(box_from_file("plugin.yaml"))
+```
+
+`box_from_string(content, string_type="json")` does the same for a string, with
+`string_type` of `json`, `toml` or `yaml`.
+
+## YAML
+
+`to_yaml` uses `ruamel.yaml` if it is installed, otherwise `PyYAML`.
+
+*Changed in Box 8:* keys are written in insertion order with every YAML backend. Before Box 8,
+PyYAML and the ruamel `safe` / `unsafe` dumpers sorted keys alphabetically. Pass
+`sort_keys=True` to sort them.
+
+```python
+my_box = Box(zlast=1, afirst=2)
+
+print(my_box.to_yaml())
+# zlast: 1
+# afirst: 2
+
+print(my_box.to_yaml(sort_keys=True, ruamel_typ="safe"))
+# afirst: 2
+# zlast: 1
+```
+
+The default ruamel round trip dumper (`ruamel_typ="rt"`) always keeps insertion order.

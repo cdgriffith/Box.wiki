@@ -22,9 +22,10 @@
 7. [BoxLists](https://github.com/cdgriffith/Box/wiki/BoxLists) 
 8. [Shorthand Boxes](https://github.com/cdgriffith/Box/wiki/Shorthand-Boxes) 
 9. [ConfigBox](https://github.com/cdgriffith/Box/wiki/ConfigBox) 
-10. [Major Version Breaking Changes](https://github.com/cdgriffith/Box/wiki/Major-Version-Breaking-Changes) 
-11. [History](https://github.com/cdgriffith/Box/wiki/History)
-12. [License](https://github.com/cdgriffith/Box/wiki/License)
+10. [Subclassing Box](https://github.com/cdgriffith/Box/wiki/Subclassing-Box)
+11. [Major Version Breaking Changes](https://github.com/cdgriffith/Box/wiki/Major-Version-Breaking-Changes) 
+12. [History](https://github.com/cdgriffith/Box/wiki/History)
+13. [License](https://github.com/cdgriffith/Box/wiki/License)
 
 [Major Version Breaking Changes and Features](https://github.com/cdgriffith/Box/wiki/Major-Version-Breaking-Changes-and-New-Features)
 
