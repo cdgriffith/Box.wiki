@@ -40,6 +40,14 @@ print(tags_box)
 
 Pass `default_box_create_on_get=True` to get the old behavior back.
 
+## YAML comments are kept
+
+`from_yaml` now keeps the comments of the document and `to_yaml` writes them back (with
+ruamel.yaml's default round trip mode). If you relied on comments being dropped, dump with
+`ruamel_typ="safe"`, or remove them with `del_comment`. `get_comment`, `set_comment` and
+`del_comment` are new protected names, so keys with those names only work with item access.
+See [[Comments]].
+
 ## YAML keys are written in insertion order
 
 `to_yaml` now keeps insertion order with PyYAML and with the ruamel `safe` / `unsafe` dumpers,
