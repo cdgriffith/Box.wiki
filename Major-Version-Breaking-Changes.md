@@ -1,3 +1,67 @@
+# Box 8
+
+## ConfigBox keys are case-insensitive and the latest write wins
+
+`ConfigBox` string keys are now case-insensitive for every kind of access, not only
+attribute lookups, and a `ConfigBox` no longer holds two keys that differ only by
+case. When two keys collide, the latest write wins: its value and its spelling are
+kept. See [[ConfigBox]] for the details.
+
+Now:
+
+```
+ConfigBox({'Foo': 1, 'foo': 2})
+# ConfigBox({'foo': 2})
+
+ConfigBox({'HOST': 'localhost'})['host']
+# 'localhost'
+```
+
+Previously:
+
+```
+ConfigBox({'Foo': 1, 'foo': 2})
+# ConfigBox({'Foo': 1, 'foo': 2})
+
+ConfigBox({'HOST': 'localhost'})['host']
+# box.exceptions.BoxKeyError: "'host'"
+```
+
+If you need to keep keys that differ only by case, use a regular `Box`.
+
+## `popitem()` removes the most recently inserted item
+
+`Box.popitem()` now works like `dict.popitem()` and removes the last inserted item.
+Previously it removed the first one.
+
+```
+Box(a=1, b=2).popitem()
+# ('b', 2), previously ('a', 1)
+```
+
+## `merge_update` rejects unknown `box_merge_lists` values
+
+An unrecognized `box_merge_lists` value now raises `BoxValueError`. Previously a
+typo silently replaced the list. The accepted values are `None`, `"extend"`,
+`"unique"` and the new `"merge"`.
+
+## Copies keep the subclass
+
+`Box.copy()`, `copy.copy()` and `copy.deepcopy()` now return the same class as the
+original. Previously a subclass of `Box`, `ConfigBox`, `SBox` or `DDBox` came back as
+a plain `Box`, `ConfigBox` or `SBox`.
+
+## Python 3.11 or newer is required
+
+Python 3.10 has reached end of life and is no longer supported.
+
+## Building from source
+
+Package metadata moved to `pyproject.toml`. Installing from the source distribution
+needs `setuptools>=77`, and building the Cython version from source needs
+`--no-build-isolation` with Cython 3.3 or newer installed. Wheels from PyPI are
+not affected.
+
 # Box 7.1
 
 ## Removed support for lists that had circular references of themselves
