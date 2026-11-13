@@ -1,3 +1,84 @@
+# Box 8.0.1
+
+Box 8.0.1 changes how `update()` stores values, and with it the `|` and `|=` operators, which
+use `update()`. Before 8.0.1, `update()` skipped the rules that `box[key] = value` and the
+`Box(...)` constructor follow. It now follows them too. Code that relied on the old behavior may
+end up with different data, or an error, after upgrading.
+
+## `update()` treats dotted keys as paths with `box_dots`
+
+With `box_dots=True`, a key with a `.` in it is now a path in `update()`, the same as in
+`box['a.b'] = 1` and `Box({'a.b': 1}, box_dots=True)`. Every earlier version (6.x, 7.x and
+8.0.0) stored the key exactly as written instead. See [[Types of Boxes|Types-of-Boxes#box-dots]].
+
+Now:
+
+```
+my_box = Box({'a': {'x': 1}}, box_dots=True)
+my_box.update({'a.b': 2})
+print(my_box)
+# {'a': {'x': 1, 'b': 2}}
+
+Box(box_dots=True).update({'a.b': 1})
+# box.exceptions.BoxKeyError: "'<class 'box.box.Box'>' object has no attribute a"
+```
+
+Previously:
+
+```
+my_box = Box({'a': {'x': 1}}, box_dots=True)
+my_box.update({'a.b': 2})
+print(my_box)
+# {'a': {'x': 1}, 'a.b': 2}
+
+Box(box_dots=True).update({'a.b': 1})
+# {'a.b': 1}
+```
+
+Looking up `my_box['a.b']` gives `2` in both versions, but `to_dict()`, `to_json()`,
+`to_yaml()` and iterating over the keys show the new structure.
+
+To get the old behavior back:
+
+* Turn on `default_box=True` to create missing parents instead of raising an error.
+* Use `box_dots_exclude` for keys that should keep their dots, such as IP addresses or
+  version numbers.
+* Turn off `box_dots` if you need literal dotted keys everywhere.
+
+## `update()` applies `box_recast`, `camel_killer_box` and `box_duplicates`
+
+`update()` now converts values and keys just like assignment does.
+
+`box_recast` converts updated values, and raises `BoxValueError` when a value cannot be
+converted:
+
+```
+my_box = Box(box_recast={'batch_size': int})
+my_box.update(batch_size='12')
+print(repr(my_box.batch_size))
+# 12, previously '12'
+
+my_box.update(batch_size='twelve')
+# box.exceptions.BoxValueError: Cannot convert twelve to <class 'int'>
+# previously stored 'twelve'
+```
+
+`camel_killer_box` converts updated keys, so an update replaces the existing snake_case key
+instead of adding a second key:
+
+```
+my_box = Box({'time_out': 1}, camel_killer_box=True)
+my_box.update(TimeOut=2)
+print(my_box)
+# {'time_out': 2}, previously {'time_out': 1, 'TimeOut': 2}
+```
+
+`box_duplicates="error"` raises `BoxError`, and `box_duplicates="warn"` warns, when an
+updated key collides with an existing key on attribute access, such as `a_b` and `a-b`.
+
+Box subclasses that override `__setitem__` now have it called for every key passed to
+`update()`, `|` and `|=`.
+
 # Box 8
 
 ## Default boxes no longer store keys on lookup

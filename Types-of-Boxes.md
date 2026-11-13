@@ -145,7 +145,9 @@ print(my_box)
 
 Any key with a `.` in it is treated as a path. If the sub boxes along the path don't exist,
 setting it raises an error, unless `default_box` is also on, in which case they are created.
-This also applies when creating a box from a dict that has dotted keys.
+This also applies when creating a box from a dict that has dotted keys, and (*changed in
+Box 8.0.1*) to `update()`, `|` and `|=`, which stored dotted keys as they were before. See
+[[Major Version Breaking Changes|Major-Version-Breaking-Changes#box-801]].
 
 ```python
 
@@ -265,6 +267,9 @@ my_box.new_key = {'id': '55', 'example': 'value'}
 print(type(my_box.new_key.id))
 # 55
 ```
+
+*Changed in Box 8.0.1:* `update()`, `|` and `|=` recast values too, before they stored them
+unchanged.
 
 If it cannot be converted, it will raise a `BoxValueError` (catchable with either `BoxError` or `ValueError` as well)
 
